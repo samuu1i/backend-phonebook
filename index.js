@@ -47,9 +47,41 @@ app.get('/api/persons/:id',(request, response) => {
   if(person){
     response.json(person)
   }else{
-    response.status(404).end()
+    response.status(404).json({
+      error : "user does not exist"
+    })
   }
 })
+
+
+app.post('/api/persons', (request, response) => {
+  
+  const body = request.body
+
+  if(!body.name || !body.number){
+    return response.status(400).json({
+      error : 'name or number missing'
+    })
+  }
+  const nameExist = persons.some(person => person.name.toLowerCase() === body.name.toLowerCase())
+  if(nameExist){
+    return response.status(400).json({
+      error : 'name must be unique'
+    })
+  }
+
+  const person = {
+    name : body.name,
+    number : body.number,
+    id : Math.floor(Math.random() * 1000000000)
+  }
+
+
+  persons = persons.concat(person)
+  response.json(person)
+})
+
+  
 
 app.delete('/api/persons/:id', (request, response) => {
   const id = Number(request.params.id)
